@@ -11,6 +11,7 @@ import importlib.util
 import os
 import sys
 from functools import cache
+from pathlib import Path
 from types import ModuleType
 from typing import Any, Never
 
@@ -680,8 +681,30 @@ def has_cutedsl() -> bool:
     return _has_module("cutlass")
 
 
+def ensure_vendored_humming_on_path() -> str | None:
+    """Prefer the in-repo `third_party/humming` package when present.
+
+    Set `VLLM_USE_EXTERNAL_HUMMING=1` to bypass the vendored Humming kernels
+    and use an externally installed `humming-kernels` package instead.
+    """
+    if os.environ.get("VLLM_USE_EXTERNAL_HUMMING", "").lower() in (
+        "1",
+        "true",
+        "yes",
+    ):
+        return None
+    vendored = Path(__file__).resolve().parents[2] / "third_party" / "humming"
+    if not (vendored / "humming" / "__init__.py").is_file():
+        return None
+    vendored_str = str(vendored)
+    if vendored_str not in sys.path:
+        sys.path.insert(0, vendored_str)
+    return vendored_str
+
+
 def has_humming() -> bool:
     """Whether the optional `humming` package is available."""
+    ensure_vendored_humming_on_path()
     return _has_module("humming")
 
 

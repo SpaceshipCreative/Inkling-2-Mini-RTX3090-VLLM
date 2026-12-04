@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import torch
 
+from vllm.utils.import_utils import ensure_vendored_humming_on_path
 from vllm.utils.platform_utils import num_compute_units
 
 if TYPE_CHECKING:
@@ -113,6 +114,7 @@ def __getattr__(name: str) -> Any:
     spec = _EXPORTS.get(name)
     if spec is None:
         raise AttributeError(f"module 'vllm.utils.humming' has no attribute {name!r}")
+    ensure_vendored_humming_on_path()
     if ":" in spec:
         mod_path, attr = spec.split(":", 1)
         obj = getattr(importlib.import_module(mod_path), attr)

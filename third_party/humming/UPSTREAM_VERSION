@@ -1,0 +1,4 @@
+upstream_repo: https://github.com/vllm-project/humming
+upstream_branch: main
+upstream_commit: 75285ba9bfeea405649c4cf1b61171657c539e22
+vendored_at: 2026-12-04
